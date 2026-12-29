@@ -1,13 +1,15 @@
 import { exec } from "./util";
 
-export function getRepo() {
-  const originReg = /:([A-Za-z0-9-]+\/[A-Za-z0-9-]+)\.git$/;
-  try {
-    const raw = exec("git config --get remote.origin.url");
+export function parseRepo(remote: string) {
+  const https = /^https:\/\/github\.com\/([a-z0-9-]+\/[a-z0-9_.-]+?)(?:\.git)?\/?$/i;
+  const ssh = /:([a-z0-9-]+\/[a-z0-9_.-]+)\.git$/i;
+  const match = https.exec(remote) || ssh.exec(remote);
+  return match ? match[1] : null;
+}
 
-    originReg.lastIndex = 0;
-    const m = originReg.exec(raw);
-    return m ? m[1] : null;
+export function getRepo() {
+  try {
+    return parseRepo(exec("git config --get remote.origin.url"));
   } catch (err) {
     throw new Error("No valid GitHub remote found");
   }
